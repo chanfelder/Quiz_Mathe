@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Wer wird Weihnachtsmillionär?</title>
+<meta name="claude:search" content="Interaktives Quiz im Stil von „Wer wird Millionär“ für 7 Gruppen. Mathefragen (Terme, Gleichungen, Fläche, Umfang) und Allgemeinbildung mit Antwortauswahl und Schätzfragen mit Timer. Punktetafel, festliches dunkelgrünes Design mit Gold.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#12332b;--card:#1b4a3e;--ink:#f6efe0;--gold:#e8b64a;--red:#c8453c;--ok:#3f9b5f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(16px,1.6vw,24px)/1.4 Verdana,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;padding:clamp(16px,3vw,48px);max-width:1400px;width:100%;margin:0 auto}
+h1,h2{font-family:Georgia,serif;color:var(--gold);margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,76px)}h2{font-size:clamp(26px,3.4vw,52px);color:var(--ink)}
+.tag{color:var(--gold);letter-spacing:2px;text-transform:uppercase;font-weight:700;font-size:.8em}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:.5em 1em;background:var(--gold);color:#1d2b26;font-weight:700}
+button:disabled{opacity:.35;cursor:default}
+button.alt{background:var(--card);color:var(--ink);border:2px solid var(--gold)}
+button.on{background:var(--ink);outline:4px solid var(--gold)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:1em 0}
+.opt{text-align:left;background:var(--card);color:var(--ink);border:3px solid var(--gold);padding:.8em 1em;font-weight:400}
+.opt.bad{background:var(--red);border-color:var(--red)}.opt.good{background:var(--ok);border-color:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:.6em 0}
+.msg{background:var(--gold);color:#1d2b26;border-radius:12px;padding:.6em 1em;font-weight:700;margin:.8em 0}
+.timer{font:700 clamp(60px,10vw,140px)/1 Georgia,serif;color:var(--gold)}
+.timer.sm{font-size:clamp(36px,5vw,64px)}
+.guess{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:1em 0}
+.guess label{background:var(--card);border-radius:12px;padding:.5em .8em;display:block}
+.guess input{width:100%;font:inherit;margin-top:.3em;padding:.3em;border-radius:8px;border:0}
+table{border-collapse:collapse;width:100%;margin:1em 0}td,th{padding:.4em .6em;border-bottom:1px solid var(--card);text-align:left}
+#board{display:flex;flex-wrap:wrap;gap:8px;padding:12px clamp(12px,2vw,32px) calc(12px + env(safe-area-inset-bottom,0px));background:#0b2019;border-top:3px solid var(--gold)}
+.gc{flex:1 1 120px;background:var(--card);border-radius:12px;padding:.4em .6em;text-align:center}
+.gc b{display:block;font-size:1.8em;color:var(--gold);line-height:1.1}
+.gn{display:block;outline:0;font-weight:700}.gn:focus{background:#0b2019}
+.adj button{padding:0 .6em;margin:0 3px;background:var(--bg);color:var(--ink);font-size:.9em}
+</style></head><body>
+<main id="app"></main><div id="board"></div>
+<script>
+const Q=[
+["m","Mathe",100,"Wie groß ist der Term 3x + 5 für x = 4?",["12","20","17","32"],2],
+["m","Allgemeinbildung",100,"Was ist die Hauptstadt von Australien?",["Sydney","Canberra","Melbourne","Perth"],1],
+["m","Mathe",100,"Ein Rechteck ist 8 cm lang und 5 cm breit. Wie groß ist der Umfang?",["26 cm","13 cm","40 cm","80 cm"],0],
+["m","Allgemeinbildung",100,"Wie viele Bundesländer hat Deutschland?",["14","16","15","17"],1],
+["m","Mathe",100,"Löse die Gleichung: 2x − 6 = 14",["x = 4","x = 8","x = 20","x = 10"],3],
+["m","Allgemeinbildung",100,"Welcher Planet ist der Sonne am nächsten?",["Venus","Mars","Merkur","Erde"],2],
+["m","Allgemeinbildung",100,"Wie viele Kontinente gibt es?",["5","6","8","7"],3],
+["s","Allgemeinbildung",200,"Wie hoch ist der Kölner Dom?",157,"m"],
+["s","Allgemeinbildung",200,"Wie viele Menschen leben in Deutschland (ca.)?",84,"Mio."],
+["m","Mathe",200,"Dreieck: Grundseite 10 cm, Höhe 6 cm. Wie groß ist der Flächeninhalt?",["16 cm²","30 cm²","60 cm²","32 cm²"],1],
+["m","Allgemeinbildung",200,"Wer schrieb das Drama „Faust“?",["Schiller","Lessing","Kafka","Goethe"],3],
+["m","Mathe",200,"Vereinfache: 4a + 3b − a + 2b",["3a + 5b","3a + b","5a + 5b","8ab"],0],
+["m","Allgemeinbildung",200,"Wie viele Knochen hat ein erwachsener Mensch?",["106","306","206","406"],2],
+["m","Mathe",200,"Ein Quadrat hat den Umfang 24 cm. Wie groß ist sein Flächeninhalt?",["24 cm²","48 cm²","36 cm²","144 cm²"],2],
+["m","Allgemeinbildung",200,"Welcher ist der größte Ozean der Erde?",["Atlantik","Pazifik","Indischer Ozean","Arktischer Ozean"],1],
+["m","Allgemeinbildung",200,"Wer malte die Mona Lisa?",["Michelangelo","Raffael","Rembrandt","Leonardo da Vinci"],3],
+["s","Allgemeinbildung",400,"Wie lang ist der Rhein?",1233,"km"],
+["s","Allgemeinbildung",400,"Wie hoch ist der Mount Everest?",8849,"m"],
+["m","Mathe",300,"Löse die Gleichung: 5x + 3 = 2x + 15",["x = 3","x = 6","x = 4","x = 12"],2],
+["m","Mathe",300,"Parallelogramm: Grundseite 9 cm, Höhe 4 cm. Wie groß ist der Flächeninhalt?",["13 cm²","18 cm²","72 cm²","36 cm²"],3],
+["m","Mathe",300,"Trapez: a = 8 cm, c = 4 cm, h = 5 cm. Wie groß ist der Flächeninhalt?",["30 cm²","40 cm²","20 cm²","60 cm²"],0],
+["m","Allgemeinbildung",300,"In welchem Jahr fiel die Berliner Mauer?",["1961","1979","1989","1991"],2],
+["m","Allgemeinbildung",300,"Wie heißt der höchste Berg Deutschlands?",["Feldberg","Zugspitze","Brocken","Watzmann"],1],
+["m","Allgemeinbildung",300,"Welches Gas nehmen Pflanzen bei der Fotosynthese auf?",["Sauerstoff","Stickstoff","Helium","Kohlenstoffdioxid"],3],
+["m","Mathe",300,"Ein Rechteck hat die Fläche 48 cm² und ist 8 cm lang. Wie breit ist es?",["5 cm","7 cm","6 cm","40 cm"],2],
+["s","Allgemeinbildung",1000,"Wie weit ist der Mond von der Erde entfernt (Durchschnitt)?",384400,"km"]];
+let G=[1,2,3,4,5,6,7].map(i=>({n:"Gruppe "+i,s:0})),qi=-1,st={},tm,turn=0;
+const $=s=>document.querySelector(s),L="ABCD",fmt=n=>n.toLocaleString("de-DE");
+const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function rd(){let c=0;for(let j=0;j<=qi;j++)if(Q[j][0]=="m")c++;return Math.max(1,Math.ceil(c/7))}
+function nq(){clearInterval(tm);st={pick:null,done:false,win:null,t:Q[qi]&&Q[qi][0]=="m"?30:45,run:false,inp:false,over:false,g:{},res:false,aw:{}}}
+function board(){$("#board").innerHTML=G.map((g,i)=>`<div class="gc"><span class="gn" contenteditable="true" data-i="${i}">${esc(g.n)}</span><b>${fmt(g.s)}</b><span class="adj"><button data-a="adj" data-i="${i}" data-d="-50">−</button><button data-a="adj" data-i="${i}" data-d="50">+</button></span></div>`).join("")}
+function render(){
+ const a=$("#app");
+ if(qi<0){a.innerHTML=`<p class="tag">Letzte Mathestunde · Klasse 8</p><h1>Wer wird Weihnachtsmillionär?</h1><p>${Q.length} Fragen in Mathe und Allgemeinbildung. Bei Fragen mit vier Antworten kommen die Gruppen der Reihe nach dran (jede Gruppe beantwortet drei Fragen, 30 Sekunden Bedenkzeit), die Lösung wird sofort gezeigt. Bei Schätzfragen beraten alle Gruppen 45 Sekunden und nennen eine Zahl. Die Gruppe, die am nächsten dran ist, bekommt die Punkte.</p><p>Tipp: Die Gruppennamen unten kannst du anklicken und umbenennen. Mit − und + korrigierst du Punkte um 50.</p><button data-a="start">Quiz starten</button>`;return}
+ if(qi>=Q.length){const r=[...G].sort((x,y)=>y.s-x.s);a.innerHTML=`<p class="tag">Siegerehrung</p><h1>🏆 ${esc(r[0].n)} gewinnt!</h1><table>${r.map((g,i)=>`<tr><td>${["🥇","🥈","🥉"][i]||i+1+"."}</td><td>${esc(g.n)}</td><td><b>${fmt(g.s)} Punkte</b></td></tr>`).join("")}</table><p>Frohe Weihnachten und schöne Ferien! 🎄</p><button class="alt" data-a="again">Neu starten</button>`;return}
+ const q=Q[qi],head=`<p class="tag">Runde ${rd()} · Frage ${qi+1} von ${Q.length} · ${q[1]} · ${fmt(q[2])} Punkte</p><h2>${q[3]}</h2>`;
+ if(q[0]=="m"){
+  const cur=turn%G.length;
+  const o=q[4].map((t,k)=>`<button class="opt ${st.pick===k&&k!=q[5]?"bad":""} ${st.done&&k==q[5]?"good":""}" data-a="pick" data-i="${k}" ${st.done?"disabled":""}><b>${L[k]}:</b> ${t}</button>`).join("");
+  a.innerHTML=head+`<div class="msg">Dran ist: ${esc(G[cur].n)}</div>`+(st.done?"":`<div class="row"><span class="timer sm" id="t">${st.t}</span><button data-a="go" ${st.run||st.over?"disabled":""}>30 Sekunden starten</button></div>`+(st.over?`<div class="msg">⏰ Zeit ist um! Die Gruppe nennt jetzt ihre Antwort.</div>`:""))+`<div class="opts">${o}</div>`+(st.win!==null?`<div class="msg">✓ Richtig! ${fmt(q[2])} Punkte für ${esc(G[st.win].n)}</div>`:st.done?`<div class="msg">${st.pick===null?"Keine Antwort.":"✗ Leider falsch."} Richtig ist ${L[q[5]]}.</div>`:"")+`<div class="row">${st.done?"":`<button class="alt" data-a="solve">Keine Antwort (ohne Punkte)</button>`}<button data-a="next" ${st.done?"":"disabled"}>Nächste Frage →</button></div>`;
+ }else{
+  let h=head+`<p>Alle Gruppen beraten und nennen dann eine Schätzung${q[5]?" (in "+q[5]+")":""}. Die Gruppe, die am nächsten dran ist, erhält die Punkte.</p>`;
+  if(!st.inp)h+=`<div class="timer" id="t">${st.t}</div><div class="row"><button data-a="go" ${st.run?"disabled":""}>45 Sekunden starten</button><button class="alt" data-a="skip">Direkt zu den Antworten</button></div>`;
+  else{h+=`<div class="guess">${G.map((g,i)=>`<label>${esc(g.n)}<input type="text" inputmode="decimal" data-g="${i}" value="${st.g[i]??""}" ${st.res?"disabled":""}></label>`).join("")}</div>`;
+   if(!st.res)h+=`<button data-a="reveal">Auflösen und Punkte vergeben</button>`;
+   else{const rk=G.map((g,i)=>({g,i,v:parseFloat(String(st.g[i]).replace(",","."))})).filter(x=>!isNaN(x.v)).sort((x,y)=>Math.abs(x.v-q[4])-Math.abs(y.v-q[4]));
+    h+=`<div class="msg">Richtig ist: ${fmt(q[4])} ${q[5]}</div><table>${rk.map(x=>`<tr><td>${esc(x.g.n)}</td><td>${fmt(x.v)} ${q[5]}</td><td>Abweichung ${fmt(Math.abs(x.v-q[4]))}</td><td><b>${st.aw[x.i]?"+"+st.aw[x.i]:"–"}</b></td></tr>`).join("")}</table><button data-a="next">Nächste Frage →</button>`}}
+  a.innerHTML=h}
+}
+function tick(){st.t--;const e=$("#t");if(e)e.textContent=st.t;if(st.t<=0){clearInterval(tm);st.run=false;if(Q[qi][0]=="m")st.over=true;else st.inp=true;render()}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,i=+b.dataset.i,q=Q[qi];
+ if(a=="start"){qi=0;nq()}
+ else if(a=="again"){G.forEach(g=>g.s=0);qi=-1;turn=0}
+ else if(a=="adj"){G[i].s=Math.max(0,G[i].s+ +b.dataset.d);board();if(qi>=Q.length||qi<0)render();return}
+ 
+ else if(a=="solve"){clearInterval(tm);st.run=false;st.done=true}
+ else if(a=="pick"){clearInterval(tm);st.run=false;st.pick=i;st.done=true;if(i==q[5]){st.win=turn%G.length;G[st.win].s+=q[2];board()}}
+ 
+ else if(a=="next"){if(Q[qi][0]=="m")turn++;qi++;nq()}
+ else if(a=="go"){st.run=true;b.disabled=true;tm=setInterval(tick,1000);return}
+ else if(a=="skip"){clearInterval(tm);st.inp=true}
+ else if(a=="reveal"){const rk=G.map((g,i)=>({i,d:Math.abs(parseFloat(String(st.g[i]).replace(",","."))-q[4])})).filter(x=>!isNaN(x.d)).sort((x,y)=>x.d-y.d);
+  const ds=[...new Set(rk.map(x=>x.d))];rk.forEach(x=>{const r=ds.indexOf(x.d),p=r==0?q[2]:0;if(p){st.aw[x.i]=p;G[x.i].s+=p}});st.res=true;board()}
+ render()});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.g!==undefined)st.g[t.dataset.g]=t.value;else if(t.classList.contains("gn"))G[t.dataset.i].n=t.textContent});
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.classList.contains("gn")){e.preventDefault();e.target.blur();render()}});
+board();render();
+</script></body></html>
